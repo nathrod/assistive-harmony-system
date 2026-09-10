@@ -1,83 +1,116 @@
 import 'package:flutter/material.dart';
-import 'package:provider/provider.dart';
-import '../controllers/harmony_controller.dart';
+
 import '../models/chord_model.dart';
 
 class PlaybackOptions extends StatelessWidget {
   final ChordModel chord;
+  final bool isPlaying;
+  final VoidCallback onArpeggio;
+  final VoidCallback onStrumming;
 
-  const PlaybackOptions({super.key, required this.chord});
+  const PlaybackOptions({
+    super.key,
+    required this.chord,
+    required this.isPlaying,
+    required this.onArpeggio,
+    required this.onStrumming,
+  });
+
+  static const Color _purple =
+      Color(0xFF6D45B5);
 
   @override
   Widget build(BuildContext context) {
-    final controller = context.watch<HarmonyController>();
-    final isPlaying = controller.isPlaying;
-
-    return Container(
-      padding: const EdgeInsets.fromLTRB(24, 16, 24, 8),
-      child: Column(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          Text(
-            chord.fullName,
-            style: const TextStyle(fontSize: 20, fontWeight: FontWeight.w300),
+    return Column(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        Text(
+          chord.fullName,
+          style: const TextStyle(
+            fontSize: 20,
+            fontWeight: FontWeight.w500,
           ),
+        ),
 
-          const SizedBox(height: 6),
+        const SizedBox(height: 4),
 
-          Text(
-            chord.notesLabel,
-            style: const TextStyle(fontSize: 13, color: Colors.black45, letterSpacing: 2),
+        Text(
+          chord.notesLabel,
+          style: const TextStyle(
+            fontSize: 13,
+            color: Colors.black54,
+            letterSpacing: 2,
           ),
+        ),
 
-          const SizedBox(height: 20),
+        const SizedBox(height: 18),
 
-          Row(
-            mainAxisAlignment: MainAxisAlignment.center,
-            children: [
-              // Strumming
-              SizedBox(
-                width: 148,
-                child: FilledButton(
-                  onPressed: isPlaying ? null : () => controller.playStrumming(chord),
-                  child: isPlaying
-                      ? const SizedBox(
-                          width: 16,
-                          height: 16,
-                          child: CircularProgressIndicator(
-                            strokeWidth: 2,
-                            color: Colors.white,
-                          ),
-                        )
-                      : const Text('Strumming'),
+        Row(
+          mainAxisAlignment:
+              MainAxisAlignment.center,
+          children: [
+            SizedBox(
+              width: 130,
+              height: 42,
+              child: FilledButton.icon(
+                style:
+                    FilledButton.styleFrom(
+                  backgroundColor: _purple,
+                  foregroundColor:
+                      Colors.white,
+                  shape: RoundedRectangleBorder(
+                    borderRadius:
+                        BorderRadius.circular(5),
+                  ),
                 ),
-              ),
-
-              const SizedBox(width: 12),
-
-              // Arpejo
-              SizedBox(
-                width: 148,
-                child: OutlinedButton(
-                  onPressed: isPlaying ? null : () => controller.playArpeggio(chord),
-                  child: const Text('Arpejo'),
+                onPressed:
+                    isPlaying
+                        ? null
+                        : onArpeggio,
+                icon: const Icon(
+                  Icons.play_arrow,
+                  size: 17,
                 ),
-              ),
-            ],
-          ),
-
-          const SizedBox(height: 8),
-
-          if (chord.isExternal)
-            const Padding(
-              padding: EdgeInsets.only(top: 4),
-              child: Text(
-                'Acorde externo ao campo',
-                style: TextStyle(fontSize: 11, color: Colors.black38),
+                label:
+                    const Text('Arpejo'),
               ),
             ),
-        ],
-      ),
+
+            const SizedBox(width: 34),
+
+            SizedBox(
+              width: 130,
+              height: 42,
+              child: FilledButton.icon(
+                style:
+                    FilledButton.styleFrom(
+                  backgroundColor: _purple,
+                  foregroundColor:
+                      Colors.white,
+                  shape: RoundedRectangleBorder(
+                    borderRadius:
+                        BorderRadius.circular(5),
+                  ),
+                ),
+                onPressed:
+                    isPlaying
+                        ? null
+                        : onStrumming,
+                icon: const Icon(
+                  Icons.play_arrow,
+                  size: 17,
+                ),
+                label:
+                    const Text('Strum'),
+              ),
+            ),
+          ],
+        ),
+
+        // if (chord.isExternal) ...[
+        //   const SizedBox(height: 8),
+        // ],
+      ],
     );
   }
 }

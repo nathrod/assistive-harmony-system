@@ -1,0 +1,134 @@
+import 'package:flutter_bloc/flutter_bloc.dart';
+
+import '../data/audio_service.dart';
+import '../data/harmonic_field_provider.dart';
+import 'harmony_event.dart';
+import 'harmony_state.dart';
+
+class HarmonyBloc extends Bloc<HarmonyEvent, HarmonyState> {
+  final HarmonicFieldProvider harmonicFieldProvider;
+  final AudioService audioService;
+
+  HarmonyBloc({
+    required this.harmonicFieldProvider,
+    required this.audioService,
+  }) : super(const HarmonyState()) {
+    on<LoadHarmonyFields>(_onLoadHarmonyFields);
+    on<SelectField>(_onSelectField);
+    on<SelectChord>(_onSelectChord);
+    on<ToggleExternalChords>(_onToggleExternalChords);
+    on<PlayStrumming>(_onPlayStrumming);
+    on<PlayArpeggio>(_onPlayArpeggio);
+  }
+
+  void _onLoadHarmonyFields(
+    LoadHarmonyFields event,
+    Emitter<HarmonyState> emit, 
+  ) {
+    final fields = harmonicFieldProvider.getFields();
+
+    emit(
+      state.copyWith(
+        fields: fields,
+      ),
+    );
+  }
+
+  void _onSelectField(
+    SelectField event,
+    Emitter<HarmonyState> emit,
+  ) {
+    // final tonicChord = event.field.chords.first;
+
+    emit(
+      state.copyWith(
+        selectedField: event.field,
+        activeChord: null,
+        showExternalChords: false,
+      ),
+    );
+  }
+
+  void _onSelectChord(
+    SelectChord event,
+    Emitter<HarmonyState> emit,
+  ) {
+    final SelectChord = 
+      state.activeChord == event.chord ? null : event.chord;
+
+    emit(
+      state.copyWith(
+        activeChord: SelectChord,
+      ),
+    );
+  }
+
+  void _onToggleExternalChords(
+    ToggleExternalChords event,
+    Emitter<HarmonyState> emit,
+  ) {
+    final showExternalChords = !state.showExternalChords;
+
+    final activeChord = 
+      !showExternalChords && state.activeChord?.isExternal == true
+        ? null
+        : state.activeChord;
+    
+    emit(
+      state.copyWith(
+        showExternalChords: showExternalChords,
+        activeChord: activeChord,
+      ),
+    );
+  }
+
+  Future<void> _onPlayStrumming(
+    PlayStrumming event,
+    Emitter<HarmonyState> emit,
+  ) async {
+    if (state.isPlaying) {
+      return;
+    }
+
+    emit(
+      state.copyWith(
+        isPlaying: true,
+      ),
+    );
+
+    try {
+      await audioService.playChord(event.chord.notes);
+    } finally {
+      emit(
+        state.copyWith(
+          isPlaying: false,
+        ),
+      );
+    }
+  }
+
+  Future<void> _onPlayArpeggio(
+    PlayArpeggio event,
+    Emitter<HarmonyState> emit,
+  ) async {
+    if (state.isPlaying){
+      return;
+    }
+
+    emit(
+      state.copyWith(
+        isPlaying: true,
+      ),
+    );
+
+    try{
+      await audioService.playArpeggio(event.chord.notes);
+    } finally {
+      emit(
+        state.copyWith(
+          isPlaying: false,
+        ),
+      );
+    }
+  }
+}

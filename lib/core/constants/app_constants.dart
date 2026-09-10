@@ -5,6 +5,9 @@ class AppConstants {
 
   static const String routeHome = '/';
   static const String routeHarmony = '/harmony';
+  static const String routeShapes = '/shapes';
+  static const String routeTimer = '/timer';
+  static const String login = '/login';
 
   static const int strummingDelayMs = 55;
 

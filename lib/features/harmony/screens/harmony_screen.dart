@@ -1,78 +1,157 @@
 import 'package:flutter/material.dart';
-import 'package:provider/provider.dart';
-import '../controllers/harmony_controller.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:go_router/go_router.dart';
+
+import '../../../core/constants/app_constants.dart';
+import '../../../core/widgets/app_bottom_navigation_bar.dart';
+import '../bloc/harmony_bloc.dart';
+import '../bloc/harmony_event.dart';
+import '../bloc/harmony_state.dart';
 import '../widgets/circular_chord_wheel.dart';
 import '../widgets/playback_options.dart';
 
 class HarmonyScreen extends StatelessWidget {
   const HarmonyScreen({super.key});
 
+  static const Color _primaryPurple = Color(0xFFB77BE8);
+  static const Color _background = Color(0xFFFAF8FC);
+
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
-      appBar: AppBar(
-        actions: [
-          IconButton(
-            icon: const Icon(Icons.menu, size: 22),
-            onPressed: () {},
-          ),
-        ],
-      ),
-      body: Consumer<HarmonyController>(
-        builder: (context, controller, _) {
-          final field = controller.selectedField;
+    return BlocBuilder<HarmonyBloc, HarmonyState>(
+      builder: (context, state) {
+        final field = state.selectedField;
 
-          if (field == null) {
-            return const Center(child: Text('Nenhum campo selecionado.'));
-          }
-
-          return Column(
-            children: [
-              Padding(
-                padding: const EdgeInsets.only(top: 8, bottom: 4),
-                child: Text(
-                  field.name,
-                  style: Theme.of(context).textTheme.titleLarge,
-                ),
+        if (field == null) {
+          return const Scaffold(
+            body: Center(
+              child: Text(
+                'Nenhum campo harmônico selecionado.',
               ),
+            ),
+            bottomNavigationBar: AppBottomNavigationBar(
+              currentItem: AppNavigationItem.campos,
+            ),
+          );
+        }
 
-              Expanded(
-                child: Center(
-                  child: Padding(
-                    padding: const EdgeInsets.symmetric(horizontal: 24),
-                    child: CircularChordWheel(
-                      chords: controller.visibleChords,
-                      activeChord: controller.activeChord,
-                      showExternalChords: controller.showExternalChords,
-                      onChordTap: controller.selectChord,
-                      onToggleExternal: controller.toggleExternalChords,
+        return Scaffold(
+          backgroundColor: _background,
+
+          appBar: AppBar(
+            backgroundColor: _primaryPurple,
+            foregroundColor: Colors.black87,
+            elevation: 0,
+            centerTitle: true,
+
+            leading: IconButton(
+              icon: const Icon(Icons.arrow_back),
+              onPressed: () {
+                context.go(AppConstants.routeHome);
+              },
+            ),
+
+            title: Text(
+              field.name,
+              style: const TextStyle(
+                fontSize: 18,
+                fontWeight: FontWeight.w500,
+              ),
+            ),
+
+            actions: [
+              IconButton(
+                icon: const Icon(Icons.gesture),
+                onPressed: () {
+                  // Shapes será implementado depois.
+                },
+              ),
+              IconButton(
+                icon: const Icon(Icons.speed),
+                onPressed: () {
+                  // Controle de tempo será implementado depois.
+                },
+              ),
+            ],
+          ),
+
+          body: SafeArea(
+            child: Padding(
+              padding: const EdgeInsets.symmetric(
+                horizontal: 24,
+              ),
+              child: Column(
+                children: [
+                  const SizedBox(height: 24),
+
+                  Expanded(
+                    child: Center(
+                      child: CircularChordWheel(
+                        chords: state.visibleChords,
+                        activeChord: state.activeChord,
+                        showExternalChords:
+                            state.showExternalChords,
+                        onChordTap: (chord) {
+                          context.read<HarmonyBloc>().add(
+                                SelectChord(chord),
+                              );
+                        },
+                        onToggleExternal: () {
+                          context.read<HarmonyBloc>().add(
+                                const ToggleExternalChords(),
+                              );
+                        },
+                      ),
                     ),
                   ),
-                ),
-              ),
 
-              AnimatedSwitcher(
-                duration: const Duration(milliseconds: 250),
-                transitionBuilder: (child, animation) => SlideTransition(
-                  position: Tween<Offset>(
-                    begin: const Offset(0, 1),
-                    end: Offset.zero,
-                  ).animate(CurvedAnimation(parent: animation, curve: Curves.easeOut)),
-                  child: child,
-                ),
-                child: controller.activeChord != null
-                    ? PlaybackOptions(
-                        key: ValueKey(controller.activeChord!.fullName),
-                        chord: controller.activeChord!,
-                      )
-                    : const SizedBox.shrink(),
-              ),
+                  AnimatedSwitcher(
+                    duration: const Duration(
+                      milliseconds: 200,
+                    ),
+                    child: state.activeChord == null
+                        ? const SizedBox(
+                            height: 100,
+                          )
+                        : PlaybackOptions(
+                            key: ValueKey(
+                              state.activeChord!.fullName,
+                            ),
+                            chord: state.activeChord!,
+                            isPlaying: state.isPlaying,
+                            onArpeggio: () {
+                              context
+                                  .read<HarmonyBloc>()
+                                  .add(
+                                    PlayArpeggio(
+                                      state.activeChord!,
+                                    ),
+                                  );
+                            },
+                            onStrumming: () {
+                              context
+                                  .read<HarmonyBloc>()
+                                  .add(
+                                    PlayStrumming(
+                                      state.activeChord!,
+                                    ),
+                                  );
+                            },
+                          ),
+                  ),
 
-              const SizedBox(height: 32),
-            ],
-          );
-        },
-      ),
+                  const SizedBox(height: 28),
+                ],
+              ),
+            ),
+          ),
+
+          bottomNavigationBar:
+              const AppBottomNavigationBar(
+            currentItem: AppNavigationItem.campos,
+          ),
+        );
+      },
     );
   }
 }
