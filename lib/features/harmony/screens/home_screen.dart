@@ -12,7 +12,7 @@ import '../models/harmonic_field.dart';
 class HomeScreen extends StatelessWidget {
   const HomeScreen({super.key});
 
-  static const Color _primaryPurple = Color(0xFFB77BE8);
+  static const Color _primaryPurple = Color(0xFF2D93A5);
 
   @override
   Widget build(BuildContext context) {
@@ -115,7 +115,7 @@ class HomeScreen extends StatelessWidget {
       'G',
       'A',
       'B',
-    ];
+    ]; //pegar de data
 
     final sortedFields = [...fields];
 
@@ -143,7 +143,7 @@ class _HarmonicFieldCard extends StatelessWidget {
 
   static const Color _cardBackground = Color(0xFFF8F3FC);
   static const Color _circleBackground = Color(0xFFEAD7FA);
-  static const Color _purple = Color(0xFF6D45B5);
+  static const Color _purple = Color(0xFF2D93A5);
 
   @override
   Widget build(BuildContext context) {

@@ -1,4 +1,6 @@
-/// Representa uma nota musical no sistema de 12 semitons.
+/// Representa uma nota musical no sistema de 12 semitons
+/// A nomenclatura segue a notação musical internacional.
+// ignore: constant_identifier_names
 enum Note { C, Cs, D, Ds, E, F, Fs, G, Gs, A, As, B }
 
 extension NoteExtension on Note {
@@ -16,7 +18,7 @@ extension NoteExtension on Note {
         Note.As: 'A#',
         Note.B: 'B',
       }[this]!;
-      
+
   String get assetPath => 'assets/audio/notes/${_assetName}4.wav';
 
   String get _assetName => const {

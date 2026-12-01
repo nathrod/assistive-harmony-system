@@ -17,7 +17,7 @@ class PlaybackOptions extends StatelessWidget {
   });
 
   static const Color _purple =
-      Color(0xFF6D45B5);
+      Color(0xFF2D93A5);
 
   @override
   Widget build(BuildContext context) {

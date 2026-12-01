@@ -7,7 +7,12 @@ class AppConstants {
   static const String routeHarmony = '/harmony';
   static const String routeShapes = '/shapes';
   static const String routeTimer = '/timer';
-  static const String login = '/login';
+
+  static const String routeChordShapes = '/shapes/chord/:chord';
+  static const String routeShapeDetails = '/shapes/detail/:id';
+
+  static const String routeCreateShape = '/shapes/create/:chord';
+  static const String routeLogin = '/login';
 
   static const int strummingDelayMs = 55;
 
@@ -15,5 +20,5 @@ class AppConstants {
 
   static const double wheelRadiusFactor = 0.36;
 
-  static const double chordBubbleSize = 56.0;
+  static const double chordBubbleSize = 50;
 }

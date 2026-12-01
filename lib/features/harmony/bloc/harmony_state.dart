@@ -9,6 +9,7 @@ class HarmonyState {
   final ChordModel? activeChord;
   final bool showExternalChords;
   final bool isPlaying;
+  final int bpm;
 
   const HarmonyState({
     this.fields = const [],
@@ -16,6 +17,7 @@ class HarmonyState {
     this.activeChord,
     this.showExternalChords = false,
     this.isPlaying = false,
+    this.bpm = 100,
   });
 
   List<ChordModel> get visibleChords {
@@ -34,6 +36,7 @@ class HarmonyState {
     Object? activeChord = _unset,
     bool? showExternalChords,
     bool? isPlaying,
+    int? bpm,
   }) {
     return HarmonyState(
       fields: fields ?? this.fields,
@@ -46,6 +49,7 @@ class HarmonyState {
       showExternalChords: 
         showExternalChords ?? this.showExternalChords,
       isPlaying: isPlaying ?? this.isPlaying,
+      bpm: bpm ?? this.bpm,
     );
   }
 }

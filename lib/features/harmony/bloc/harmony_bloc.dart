@@ -19,11 +19,12 @@ class HarmonyBloc extends Bloc<HarmonyEvent, HarmonyState> {
     on<ToggleExternalChords>(_onToggleExternalChords);
     on<PlayStrumming>(_onPlayStrumming);
     on<PlayArpeggio>(_onPlayArpeggio);
+    on<ChangeBpm>(_onChangeBpm);
   }
 
   void _onLoadHarmonyFields(
     LoadHarmonyFields event,
-    Emitter<HarmonyState> emit, 
+    Emitter<HarmonyState> emit,
   ) {
     final fields = harmonicFieldProvider.getFields();
 
@@ -53,12 +54,11 @@ class HarmonyBloc extends Bloc<HarmonyEvent, HarmonyState> {
     SelectChord event,
     Emitter<HarmonyState> emit,
   ) {
-    final SelectChord = 
-      state.activeChord == event.chord ? null : event.chord;
+    final selectedChord = state.activeChord == event.chord ? null : event.chord;
 
     emit(
       state.copyWith(
-        activeChord: SelectChord,
+        activeChord: selectedChord,
       ),
     );
   }
@@ -69,11 +69,11 @@ class HarmonyBloc extends Bloc<HarmonyEvent, HarmonyState> {
   ) {
     final showExternalChords = !state.showExternalChords;
 
-    final activeChord = 
-      !showExternalChords && state.activeChord?.isExternal == true
-        ? null
-        : state.activeChord;
-    
+    final activeChord =
+        !showExternalChords && state.activeChord?.isExternal == true
+            ? null
+            : state.activeChord;
+
     emit(
       state.copyWith(
         showExternalChords: showExternalChords,
@@ -111,7 +111,7 @@ class HarmonyBloc extends Bloc<HarmonyEvent, HarmonyState> {
     PlayArpeggio event,
     Emitter<HarmonyState> emit,
   ) async {
-    if (state.isPlaying){
+    if (state.isPlaying) {
       return;
     }
 
@@ -121,7 +121,7 @@ class HarmonyBloc extends Bloc<HarmonyEvent, HarmonyState> {
       ),
     );
 
-    try{
+    try {
       await audioService.playArpeggio(event.chord.notes);
     } finally {
       emit(
@@ -130,5 +130,18 @@ class HarmonyBloc extends Bloc<HarmonyEvent, HarmonyState> {
         ),
       );
     }
+  }
+
+  void _onChangeBpm(
+    ChangeBpm event,
+    Emitter<HarmonyState> emit,
+  ) {
+    final bpm = event.bpm.clamp(60, 140);
+
+    emit(
+      state.copyWith(
+        bpm: bpm,
+      ),
+    );
   }
 }

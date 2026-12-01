@@ -13,7 +13,7 @@ import '../widgets/playback_options.dart';
 class HarmonyScreen extends StatelessWidget {
   const HarmonyScreen({super.key});
 
-  static const Color _primaryPurple = Color(0xFFB77BE8);
+  static const Color _primaryPurple = Color(0xFF2D93A5);
   static const Color _background = Color(0xFFFAF8FC);
 
   @override
@@ -63,13 +63,22 @@ class HarmonyScreen extends StatelessWidget {
               IconButton(
                 icon: const Icon(Icons.gesture),
                 onPressed: () {
-                  // Shapes será implementado depois.
+                  final chord = state.activeChord ?? field.chords.first;
+
+                  context.pushNamed(
+                    'chordShapes',
+                    pathParameters: {
+                      'chord': chord.fullName,
+                    },
+                  );
                 },
               ),
               IconButton(
                 icon: const Icon(Icons.speed),
                 onPressed: () {
-                  // Controle de tempo será implementado depois.
+                  context.push(
+                    AppConstants.routeTimer,
+                  );
                 },
               ),
             ],

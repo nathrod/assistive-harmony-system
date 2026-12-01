@@ -33,3 +33,7 @@ final class PlayArpeggio extends HarmonyEvent {
   const PlayArpeggio(this.chord);
 }
 
+final class ChangeBpm extends HarmonyEvent {
+  final int bpm;
+  const ChangeBpm(this.bpm);
+}

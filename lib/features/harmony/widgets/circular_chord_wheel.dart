@@ -116,7 +116,7 @@ class _ChordBubble extends StatelessWidget {
   });
 
   static const Color _purple =
-      Color(0xFF6D45B5);
+      Color(0xFF2D93A5);
 
   static const Color _lightPurple =
       Color(0xFFEADCF6);
@@ -180,7 +180,7 @@ class _ExternalToggleButton
   });
 
   static const Color _purple =
-      Color(0xFF6D45B5);
+      Color(0xFF2D93A5);
 
   @override
   Widget build(BuildContext context) {

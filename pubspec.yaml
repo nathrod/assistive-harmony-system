@@ -9,7 +9,6 @@ environment:
 dependencies:
   flutter:
     sdk: flutter
-  provider: ^6.1.2
   just_audio: ^0.9.36
   go_router: ^13.2.0
   flutter_bloc: ^9.1.1
@@ -23,3 +22,4 @@ flutter:
   uses-material-design: true
   assets:
     - assets/audio/notes/
+    - assets/images/guitar_logo.png
