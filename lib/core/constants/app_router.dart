@@ -7,6 +7,8 @@ import '../../features/shapes/screens/shape_details_screen.dart';
 import 'app_constants.dart';
 import '../../features/shapes/screens/create_shape_screen.dart';
 import '../../features/login/screens/login_screen.dart';
+import '../../features/login/screens/register_screen.dart';
+import '../widgets/auth_guard.dart';
 
 final GoRouter appRouter = GoRouter(
   initialLocation: AppConstants.routeHome,
@@ -55,11 +57,12 @@ final GoRouter appRouter = GoRouter(
       path: AppConstants.routeCreateShape,
       name: 'createShape',
       builder: (context, state) {
-        final chordName =
-            state.pathParameters['chord']!;
+        final chordName = state.pathParameters['chord']!;
 
-        return CreateShapeScreen(
-          chordName: chordName,
+        return AuthGuard(
+          child: CreateShapeScreen(
+            chordName: chordName,
+          ),
         );
       },
     ),
@@ -67,6 +70,11 @@ final GoRouter appRouter = GoRouter(
       path: AppConstants.routeLogin,
       name: 'login',
       builder: (context, state) => const LoginScreen(),
-    )
+    ),
+    GoRoute(
+      path: AppConstants.routeRegister,
+      name: 'register',
+      builder: (context, state) => const RegisterScreen(),
+    ),
   ],
 );

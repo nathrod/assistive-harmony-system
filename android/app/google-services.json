@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "168534573123",
+    "project_id": "assistive-harmony-system",
+    "storage_bucket": "assistive-harmony-system.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:168534573123:android:71c4154eb3edc0555b94f6",
+        "android_client_info": {
+          "package_name": "com.example.assistive_harmony_system"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyAaiPZfij_N1eLmCNtRLQi_TlxTMF7VSOQ"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}

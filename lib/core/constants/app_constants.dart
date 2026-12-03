@@ -13,6 +13,7 @@ class AppConstants {
 
   static const String routeCreateShape = '/shapes/create/:chord';
   static const String routeLogin = '/login';
+  static const String routeRegister = '/register';
 
   static const int strummingDelayMs = 55;
 
