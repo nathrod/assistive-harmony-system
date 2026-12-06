@@ -10,8 +10,9 @@ class AppConstants {
 
   static const String routeChordShapes = '/shapes/chord/:chord';
   static const String routeShapeDetails = '/shapes/detail/:id';
-
   static const String routeCreateShape = '/shapes/create/:chord';
+  static const String routeEditShape = '/shapes/edit/:id';
+
   static const String routeLogin = '/login';
   static const String routeRegister = '/register';
 

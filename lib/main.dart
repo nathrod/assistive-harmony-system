@@ -39,15 +39,16 @@ void main() async {
             ..add(const LoadHarmonyFields()),
           child: const HarmonyApp(),
         ),
-        BlocProvider(
-          create: (_) => ShapesBloc(
-            shapeProvider: shapeProvider,
-          ),
-        ),
         BlocProvider<AuthBloc>(
           lazy: false,
           create: (_) => AuthBloc(
             authProvider: AuthProvider(),
+          ),
+        ),
+        BlocProvider<ShapesBloc>(
+          create: (context) => ShapesBloc(
+            shapeProvider: shapeProvider,
+            authBloc: context.read<AuthBloc>(),
           ),
         ),
       ],

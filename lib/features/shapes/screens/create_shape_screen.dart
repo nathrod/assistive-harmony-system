@@ -5,46 +5,55 @@ import 'package:go_router/go_router.dart';
 import '../bloc/shapes_bloc.dart';
 import '../bloc/shapes_event.dart';
 import '../bloc/shapes_state.dart';
+import '../models/guitar_shape.dart';
 import '../widgets/guitar_shape_editor.dart';
 
 class CreateShapeScreen extends StatefulWidget {
   final String chordName;
+  final GuitarShape? shape;
 
   const CreateShapeScreen({
     super.key,
     required this.chordName,
+    this.shape,
   });
 
   @override
-  State<CreateShapeScreen> createState() =>
-      _CreateShapeScreenState();
+  State<CreateShapeScreen> createState() => _CreateShapeScreenState();
 }
 
-class _CreateShapeScreenState
-    extends State<CreateShapeScreen> {
-  static const Color _primaryPurple =
-      Color.fromARGB(255, 155, 211, 221);
+class _CreateShapeScreenState extends State<CreateShapeScreen> {
+  static const Color _primaryPurple = Color.fromARGB(255, 155, 211, 221);
 
-  static const Color _darkPurple =
-      Color(0xFF2D93A5);
+  static const Color _darkPurple = Color(0xFF2D93A5);
 
-  static const Color _background =
-      Color(0xFFFAF8FC);
+  static const Color _background = Color(0xFFFAF8FC);
 
-  final _formKey =
-      GlobalKey<FormState>();
+  final _formKey = GlobalKey<FormState>();
 
-  final _nameController =
-      TextEditingController();
+  late final TextEditingController _nameController;
 
-  List<int?> _frets = [
-    null,
-    0,
-    0,
-    0,
-    0,
-    null,
-  ];
+  late List<int?> _frets;
+
+  late int _baseFret;
+
+  // Identifica se estamos criando ou editando.
+  bool get _isEditing => widget.shape != null;
+
+  @override
+  void initState() {
+    super.initState();
+
+    _nameController = TextEditingController(
+      text: widget.shape?.name ?? '',
+    );
+
+    _frets = widget.shape != null
+        ? List<int?>.from(widget.shape!.frets)
+        : [null, 0, 0, 0, 0, null];
+
+    _baseFret = widget.shape?.baseFret ?? 1;
+  }
 
   @override
   void dispose() {
@@ -52,20 +61,36 @@ class _CreateShapeScreenState
     super.dispose();
   }
 
+  // Cria ou atualiza uma Shape.
   void _saveShape() {
     if (!_formKey.currentState!.validate()) {
       return;
     }
 
-    context.read<ShapesBloc>().add(
-          SaveShape(
-            chordName: widget.chordName,
-            name: _nameController.text,
-            frets: _frets,
-          ),
-        );
+    final bloc = context.read<ShapesBloc>();
+
+    if (_isEditing) {
+      bloc.add(
+        UpdateShape(
+          shape: widget.shape!,
+          name: _nameController.text.trim(),
+          frets: List<int?>.from(_frets),
+          baseFret: _baseFret,
+        ),
+      );
+    } else {
+      bloc.add(
+        SaveShape(
+          chordName: widget.chordName,
+          name: _nameController.text.trim(),
+          frets: List<int?>.from(_frets),
+          baseFret: _baseFret,
+        ),
+      );
+    }
   }
 
+  // Limpa o formulário para criar outra Shape.
   void _resetForm() {
     setState(() {
       _nameController.clear();
@@ -78,196 +103,186 @@ class _CreateShapeScreenState
         0,
         null,
       ];
+
+      _baseFret = 1;
     });
+
+    _formKey.currentState?.reset();
+  }
+
+  void _goBack() {
+    if (context.canPop()) {
+      context.pop();
+    } else {
+      context.goNamed(
+        'chordShapes',
+        pathParameters: {
+          'chord': widget.chordName,
+        },
+      );
+    }
   }
 
   @override
   Widget build(BuildContext context) {
-    return BlocListener<
-        ShapesBloc,
-        ShapesState>(
+    return BlocConsumer<ShapesBloc, ShapesState>(
       listenWhen: (previous, current) {
-        return previous.saveStatus !=
-            current.saveStatus;
+        if (_isEditing) {
+          return previous.updateStatus != current.updateStatus;
+        }
+
+        return previous.saveStatus != current.saveStatus;
       },
       listener: (context, state) {
-        if (state.saveStatus ==
-            ShapeSaveStatus.success) {
-          _showSuccessDialog();
-        }
-
-        if (state.saveStatus ==
-            ShapeSaveStatus.failure) {
-          ScaffoldMessenger.of(context)
-              .showSnackBar(
-            const SnackBar(
-              content: Text(
-                'Não foi possível salvar a shape.',
+        if (_isEditing) {
+          if (state.updateStatus == ShapeMutationStatus.success) {
+            ScaffoldMessenger.of(context).showSnackBar(
+              const SnackBar(
+                content: Text(
+                  'Shape atualizada com sucesso.',
+                ),
               ),
-            ),
-          );
+            );
+
+            _goBack();
+          }
+
+          if (state.updateStatus == ShapeMutationStatus.failure) {
+            _showError(
+              state.errorMessage ?? 'Não foi possível atualizar a Shape.',
+            );
+          }
+        } else {
+          if (state.saveStatus == ShapeSaveStatus.success) {
+            _showSuccessDialog();
+          }
+
+          if (state.saveStatus == ShapeSaveStatus.failure) {
+            _showError(
+              state.errorMessage ?? 'Não foi possível salvar a Shape.',
+            );
+          }
         }
       },
-      child: Scaffold(
-        backgroundColor: _background,
+      builder: (context, state) {
+        final isProcessing = state.saveStatus == ShapeSaveStatus.saving ||
+            state.updateStatus == ShapeMutationStatus.processing ||
+            state.deleteStatus == ShapeMutationStatus.processing;
 
-        appBar: AppBar(
-          backgroundColor:
-              _primaryPurple,
-          foregroundColor:
-              Colors.black87,
-          centerTitle: true,
-          elevation: 0,
-          leading: IconButton(
-            icon: const Icon(
-              Icons.arrow_back,
-            ),
-            onPressed: () {
-              context.pop();
-            },
-          ),
-          title: const Text(
-            'Criar Shape',
-            style: TextStyle(
-              fontSize: 18,
-              fontWeight:
-                  FontWeight.w500,
-            ),
-          ),
-        ),
-
-        body: SafeArea(
-          child: Form(
-            key: _formKey,
-            child:
-                SingleChildScrollView(
-              padding:
-                  const EdgeInsets.fromLTRB(
-                20,
-                24,
-                20,
-                32,
+        return Scaffold(
+          backgroundColor: _background,
+          appBar: AppBar(
+            backgroundColor: _primaryPurple,
+            foregroundColor: Colors.black87,
+            centerTitle: true,
+            elevation: 0,
+            leading: IconButton(
+              icon: const Icon(
+                Icons.arrow_back,
               ),
-              child: Column(
-                children: [
-                  Text(
-                    'Acorde: ${widget.chordName}',
-                    style: const TextStyle(
-                      fontSize: 18,
-                      fontWeight:
-                          FontWeight.w600,
-                      color: _darkPurple,
-                    ),
-                  ),
-
-                  const SizedBox(
-                    height: 15,
-                  ),
-
-                  GuitarShapeEditor(
-                    frets: _frets,
-                    onChanged: (frets) {
-                      setState(() {
-                        _frets = frets;
-                      });
-                    },
-                  ),
-
-                  const SizedBox(
-                    height: 15,
-                  ),
-
-                  TextFormField(
-                    controller:
-                        _nameController,
-                    decoration:
-                        const InputDecoration(
-                      labelText: 'Nome',
-                      hintText:
-                          'Ex.: Meu C',
-                      border:
-                          OutlineInputBorder(),
-                      suffixIcon: Icon(
-                        Icons.edit_outlined,
+              onPressed: isProcessing ? null : _goBack,
+            ),
+            title: Text(
+              _isEditing ? 'Editar Shape' : 'Criar Shape',
+              style: const TextStyle(
+                fontSize: 18,
+                fontWeight: FontWeight.w500,
+              ),
+            ),
+          ),
+          body: SafeArea(
+            child: Form(
+              key: _formKey,
+              child: SingleChildScrollView(
+                padding: const EdgeInsets.fromLTRB(
+                  20,
+                  24,
+                  20,
+                  32,
+                ),
+                child: Column(
+                  children: [
+                    Text(
+                      'Acorde: ${widget.chordName}',
+                      style: const TextStyle(
+                        fontSize: 18,
+                        fontWeight: FontWeight.w600,
+                        color: _darkPurple,
                       ),
                     ),
-                    validator: (value) {
-                      if (value == null ||
-                          value
-                              .trim()
-                              .isEmpty) {
-                        return 'Informe um nome para a shape.';
-                      }
-
-                      return null;
-                    },
-                  ),
-
-                  const SizedBox(
-                    height: 15,
-                  ),
-
-                  BlocBuilder<
-                      ShapesBloc,
-                      ShapesState>(
-                    buildWhen:
-                        (previous, current) {
-                      return previous
-                              .saveStatus !=
-                          current.saveStatus;
-                    },
-                    builder:
-                        (context, state) {
-                      final saving =
-                          state.saveStatus ==
-                              ShapeSaveStatus
-                                  .saving;
-
-                      return FilledButton(
-                        style:
-                            FilledButton.styleFrom(
-                          backgroundColor:
-                              _darkPurple,
-                          foregroundColor:
-                              Colors.white,
-                          minimumSize:
-                              const Size( 110, 44, ),
+                    const SizedBox(height: 15),
+                    AbsorbPointer(
+                      absorbing: isProcessing,
+                      child: GuitarShapeEditor(
+                        frets: _frets,
+                        baseFret: _baseFret,
+                        onChanged: (frets) {
+                          setState(() {
+                            _frets = frets;
+                          });
+                        },
+                      ),
+                    ),
+                    const SizedBox(height: 15),
+                    TextFormField(
+                      controller: _nameController,
+                      enabled: !isProcessing,
+                      decoration: const InputDecoration(
+                        labelText: 'Nome',
+                        hintText: 'Ex.: Meu C',
+                        border: OutlineInputBorder(),
+                        suffixIcon: Icon(
+                          Icons.edit_outlined,
                         ),
-                        onPressed:
-                            saving
-                                ? null
-                                : _saveShape,
-                        child: saving
-                            ? const SizedBox(
-                                width: 18,
-                                height: 18,
-                                child:
-                                    CircularProgressIndicator(
-                                  strokeWidth: 2,
-                                  color: Colors.white,
-                                ),
-                              )
-                            : const Text(
-                                'Salvar',
+                      ),
+                      validator: (value) {
+                        if (value == null || value.trim().isEmpty) {
+                          return 'Informe um nome para a Shape.';
+                        }
+
+                        return null;
+                      },
+                    ),
+                    const SizedBox(height: 15),
+                    FilledButton(
+                      style: FilledButton.styleFrom(
+                        backgroundColor: _darkPurple,
+                        foregroundColor: Colors.white,
+                        minimumSize: const Size(110, 44),
+                      ),
+                      onPressed: isProcessing ? null : _saveShape,
+                      child: isProcessing
+                          ? const SizedBox(
+                              width: 18,
+                              height: 18,
+                              child: CircularProgressIndicator(
+                                strokeWidth: 2,
+                                color: Colors.white,
                               ),
-                      );
-                    },
-                  ),
-                ],
+                            )
+                          : Text(
+                              _isEditing ? 'Salvar alterações' : 'Salvar',
+                            ),
+                    ),
+                  ],
+                ),
               ),
             ),
           ),
-        ),
+        );
+      },
+    );
+  }
 
-        // bottomNavigationBar:
-        //     const AppBottomNavigationBar(
-        //   currentItem:
-        //       AppNavigationItem.shapes,
-        // ),
+  void _showError(String message) {
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(
+        content: Text(message),
       ),
     );
   }
 
+  // Dialog apresentado somente após a criação.
   Future<void> _showSuccessDialog() async {
     await showDialog<void>(
       context: context,
@@ -276,11 +291,10 @@ class _CreateShapeScreenState
         return AlertDialog(
           title: const Center(
             child: Text(
-              'Shape Salvo',
+              'Shape Salva',
               style: TextStyle(
                 color: _darkPurple,
-                fontWeight:
-                    FontWeight.w600,
+                fontWeight: FontWeight.w600,
               ),
             ),
           ),
@@ -289,8 +303,6 @@ class _CreateShapeScreenState
             size: 54,
             color: Colors.green,
           ),
-
-          //DAQUI
           actions: [
             Center(
               child: Column(
@@ -305,21 +317,14 @@ class _CreateShapeScreenState
                           dialogContext,
                         ).pop();
 
-                        context.goNamed(
-                          'chordShapes',
-                          pathParameters: {
-                            'chord': widget.chordName,
-                          },
-                        );
-                      }, 
+                        _goBack();
+                      },
                       child: const Text(
                         'Ver Biblioteca',
                       ),
                     ),
                   ),
-
                   const SizedBox(height: 8),
-
                   SizedBox(
                     width: 170,
                     height: 42,

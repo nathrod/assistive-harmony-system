@@ -1,3 +1,5 @@
+import '../models/guitar_shape.dart';
+
 sealed class ShapesEvent {
   const ShapesEvent();
 }
@@ -25,5 +27,31 @@ final class SaveShape extends ShapesEvent {
     required this.name,
     required this.frets,
     this.baseFret = 1,
+  });
+}
+
+final class ShapesSessionChanged extends ShapesEvent {
+  const ShapesSessionChanged();
+}
+
+final class UpdateShape extends ShapesEvent {
+  final GuitarShape shape;
+  final String name;
+  final List<int?> frets;
+  final int baseFret;
+
+  const UpdateShape({
+    required this.shape,
+    required this.name,
+    required this.frets,
+    required this.baseFret,
+  });
+}
+
+final class DeleteShape extends ShapesEvent {
+  final GuitarShape shape;
+
+  const DeleteShape({
+    required this.shape,
   });
 }

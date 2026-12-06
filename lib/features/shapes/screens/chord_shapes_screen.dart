@@ -7,6 +7,7 @@ import '../bloc/shapes_bloc.dart';
 import '../bloc/shapes_event.dart';
 import '../bloc/shapes_state.dart';
 import '../models/guitar_shape.dart';
+import '../widgets/guitar_shape_diagram.dart';
 
 class ChordShapesScreen extends StatefulWidget {
   final String chordName;
@@ -17,27 +18,104 @@ class ChordShapesScreen extends StatefulWidget {
   });
 
   @override
-  State<ChordShapesScreen> createState() =>
-      _ChordShapesScreenState();
+  State<ChordShapesScreen> createState() => _ChordShapesScreenState();
 }
 
-class _ChordShapesScreenState
-    extends State<ChordShapesScreen> {
-  static const Color _primaryPurple =
-      Color(0xFF2D93A5);
+class _ChordShapesScreenState extends State<ChordShapesScreen> {
+  static const Color _primaryPurple = Color(0xFF2D93A5);
 
-  static const Color _background =
-      Color(0xFFFAF8FC);
+  static const Color _background = Color(0xFFFAF8FC);
 
   @override
   void initState() {
     super.initState();
 
+    _loadShapes();
+  }
+
+  void _loadShapes() {
     context.read<ShapesBloc>().add(
-          LoadShapesForChord(
-            widget.chordName,
-          ),
+          LoadShapesForChord(widget.chordName),
         );
+  }
+
+  Widget _buildBody(
+    BuildContext context,
+    ShapesState state,
+  ) {
+    // Carregamento dos dados.
+    if (state.chordName != widget.chordName ||
+        state.listStatus == ShapeLoadStatus.initial ||
+        state.listStatus == ShapeLoadStatus.loading) {
+      return const Center(
+        child: CircularProgressIndicator(),
+      );
+    }
+
+    // Erro durante a consulta.
+    if (state.listStatus == ShapeLoadStatus.failure) {
+      return Center(
+        child: Padding(
+          padding: const EdgeInsets.all(24),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              const Icon(
+                Icons.error_outline,
+                size: 48,
+              ),
+              const SizedBox(height: 16),
+              Text(
+                state.errorMessage ?? 'Não foi possível carregar as Shapes.',
+                textAlign: TextAlign.center,
+              ),
+              const SizedBox(height: 16),
+              OutlinedButton(
+                onPressed: _loadShapes,
+                child: const Text(
+                  'Tentar novamente',
+                ),
+              ),
+            ],
+          ),
+        ),
+      );
+    }
+
+    // Consulta concluída, mas sem registros.
+    if (state.shapes.isEmpty) {
+      return _EmptyShapes(
+        chordName: widget.chordName,
+      );
+    }
+
+    // Listagem das Shapes recuperadas do Firestore.
+    return ListView.separated(
+      padding: const EdgeInsets.only(
+        bottom: 90,
+      ),
+      itemCount: state.shapes.length,
+      separatorBuilder: (_, __) => const Divider(
+        height: 1,
+        thickness: 0.5,
+      ),
+      itemBuilder: (context, index) {
+        final shape = state.shapes[index];
+
+        return _ShapeListTile(
+          key: ValueKey(shape.id),
+          shape: shape,
+          onTap: () {
+            context.pushNamed(
+              'shapeDetails',
+              pathParameters: {
+                'id': shape.id,
+              },
+            );
+          },
+        );
+      },
+    );
   }
 
   @override
@@ -46,7 +124,6 @@ class _ChordShapesScreenState
       builder: (context, state) {
         return Scaffold(
           backgroundColor: _background,
-
           appBar: AppBar(
             backgroundColor: _primaryPurple,
             foregroundColor: Colors.black87,
@@ -74,42 +151,8 @@ class _ChordShapesScreenState
               ),
             ),
           ),
-
-          body: state.shapes.isEmpty
-              ? _EmptyShapes(
-                  chordName: widget.chordName,
-                )
-              : ListView.separated(
-                  padding: EdgeInsets.zero,
-                  itemCount: state.shapes.length,
-                  separatorBuilder: (_, __) =>
-                      const Divider(
-                    height: 1,
-                    thickness: 0.5,
-                  ),
-                  itemBuilder: (
-                    context,
-                    index,
-                  ) {
-                    final shape =
-                        state.shapes[index];
-
-                    return _ShapeListTile(
-                      shape: shape,
-                      onTap: () {
-                        context.pushNamed(
-                          'shapeDetails',
-                          pathParameters: {
-                            'id': shape.id,
-                          },
-                        );
-                      },
-                    );
-                  },
-                ),
-
-          floatingActionButton:
-              FloatingActionButton.extended(
+          body: _buildBody(context, state),
+          floatingActionButton: FloatingActionButton.extended(
             onPressed: () {
               context.pushNamed(
                 'createShape',
@@ -118,8 +161,7 @@ class _ChordShapesScreenState
                 },
               );
             },
-            backgroundColor:
-                const Color(0xFF2D93A5),
+            backgroundColor: _primaryPurple,
             foregroundColor: Colors.white,
             elevation: 1,
             shape: const StadiumBorder(),
@@ -128,83 +170,95 @@ class _ChordShapesScreenState
               size: 20,
             ),
           ),
-
           floatingActionButtonLocation:
-              FloatingActionButtonLocation
-                  .centerFloat,
-
-          // bottomNavigationBar:
-          //     const AppBottomNavigationBar(
-          //   currentItem:
-          //       AppNavigationItem.shapes,
-          // ),
+              FloatingActionButtonLocation.centerFloat,
         );
       },
     );
   }
 }
 
-class _ShapeListTile
-    extends StatelessWidget {
+// Item individual da listagem de Shapes.
+class _ShapeListTile extends StatelessWidget {
   final GuitarShape shape;
   final VoidCallback onTap;
 
   const _ShapeListTile({
+    super.key,
     required this.shape,
     required this.onTap,
   });
-
-  static const Color _purple =
-      Color(0xFF2D93A5);
 
   @override
   Widget build(BuildContext context) {
     return Material(
       color: const Color(0xFFFDF8FF),
-      child: ListTile(
-        contentPadding:
-            const EdgeInsets.symmetric(
-          horizontal: 14,
-          vertical: 2,
-        ),
-        leading: const Icon(
-          Icons.stars_outlined,
-          size: 18,
-          color: _purple,
-        ),
-        title: Text(
-          shape.name,
-          style: const TextStyle(
-            fontSize: 14,
-            fontWeight: FontWeight.w400,
+      child: InkWell(
+        onTap: onTap,
+        child: Padding(
+          padding: const EdgeInsets.symmetric(
+            horizontal: 14,
+            vertical: 6,
           ),
-        ),
-        trailing: Row(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            Text(
-              shape.positionLabel,
-              style: const TextStyle(
-                fontSize: 11,
+          child: Row(
+            crossAxisAlignment: CrossAxisAlignment.center,
+            children: [
+              // Miniatura do diagrama da Shape.
+              SizedBox(
+                width: 100,
+                height: 100,
+                child: FittedBox(
+                  fit: BoxFit.contain,
+                  child: GuitarShapeDiagram(
+                    shape: shape,
+                  ),
+                ),
+              ),
+
+              const SizedBox(width: 12),
+
+              // Informações da Shape.
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    Text(
+                      shape.name,
+                      style: const TextStyle(
+                        fontSize: 14,
+                        fontWeight: FontWeight.w500,
+                      ),
+                    ),
+                    const SizedBox(height: 6),
+                    Text(
+                      shape.positionLabel,
+                      style: const TextStyle(
+                        fontSize: 12,
+                        color: Colors.black54,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+
+              const SizedBox(width: 8),
+
+              const Icon(
+                Icons.chevron_right,
+                size: 18,
                 color: Colors.black54,
               ),
-            ),
-            const SizedBox(width: 6),
-            const Icon(
-              Icons.chevron_right,
-              size: 18,
-              color: Colors.black54,
-            ),
-          ],
+            ],
+          ),
         ),
-        onTap: onTap,
       ),
     );
   }
 }
 
-class _EmptyShapes
-    extends StatelessWidget {
+// Estado apresentado quando não existem Shapes.
+class _EmptyShapes extends StatelessWidget {
   final String chordName;
 
   const _EmptyShapes({
@@ -215,20 +269,16 @@ class _EmptyShapes
   Widget build(BuildContext context) {
     return Center(
       child: Padding(
-        padding:
-            const EdgeInsets.all(32),
+        padding: const EdgeInsets.all(32),
         child: Column(
-          mainAxisSize:
-              MainAxisSize.min,
+          mainAxisSize: MainAxisSize.min,
           children: [
             const Icon(
               Icons.gesture,
               size: 44,
               color: Colors.black38,
             ),
-
             const SizedBox(height: 12),
-
             Text(
               'Nenhuma shape disponível para $chordName.',
               textAlign: TextAlign.center,

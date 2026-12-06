@@ -3,11 +3,13 @@ import 'package:flutter/material.dart';
 class GuitarShapeEditor extends StatelessWidget {
   final List<int?> frets;
   final ValueChanged<List<int?>> onChanged;
+  final int baseFret;
 
   const GuitarShapeEditor({
     super.key,
     required this.frets,
     required this.onChanged,
+    this.baseFret = 1,
   });
 
   static const Color _purple = Color(0xFF2D93A5);
@@ -65,9 +67,7 @@ class GuitarShapeEditor extends StatelessWidget {
                         color: Colors.black54,
                       ),
                     ),
-
                     const SizedBox(height: 6),
-
                     GestureDetector(
                       onTap: () {
                         _changeString(
@@ -123,11 +123,10 @@ class GuitarShapeEditor extends StatelessWidget {
             children: List.generate(
               5,
               (fretIndex) {
-                final fret = fretIndex + 1;
+                final fret = fretIndex + baseFret;
 
                 return Row(
-                  mainAxisAlignment:
-                      MainAxisAlignment.center,
+                  mainAxisAlignment: MainAxisAlignment.center,
                   children: [
                     SizedBox(
                       width: 24,
@@ -139,12 +138,10 @@ class GuitarShapeEditor extends StatelessWidget {
                         ),
                       ),
                     ),
-
                     ...List.generate(
                       6,
                       (stringIndex) {
-                        final selected =
-                            frets[stringIndex] == fret;
+                        final selected = frets[stringIndex] == fret;
 
                         return GestureDetector(
                           onTap: () {
@@ -179,9 +176,7 @@ class GuitarShapeEditor extends StatelessWidget {
                               height: 20,
                               decoration: BoxDecoration(
                                 shape: BoxShape.circle,
-                                color: selected
-                                    ? _purple
-                                    : Colors.transparent,
+                                color: selected ? _purple : Colors.transparent,
                               ),
                             ),
                           ),

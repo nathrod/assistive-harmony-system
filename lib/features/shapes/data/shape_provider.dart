@@ -1,80 +1,120 @@
+import 'package:cloud_firestore/cloud_firestore.dart';
+
 import '../models/guitar_shape.dart';
 
 class ShapeProvider {
-  final List<GuitarShape> _shapes = [
-    const GuitarShape(
-      id: 'c_open',
-      chordName: 'C',
-      name: 'C aberto',
-      positionLabel: 'Aberto',
-      frets: [
-        null,
-        3,
-        2,
-        0,
-        1,
-        0,
-      ],
-    ),
+  final FirebaseFirestore _firestore;
 
-    const GuitarShape(
-      id: 'c_barre_3',
-      chordName: 'C',
-      name: 'C com pestana na 3ª casa',
-      positionLabel: '3ª casa',
-      baseFret: 3,
-      frets: [
-        null,
-        3,
-        5,
-        5,
-        5,
-        3,
-      ],
-    ),
+  ShapeProvider({FirebaseFirestore? firestore})
+      : _firestore = firestore ?? FirebaseFirestore.instance;
 
-    const GuitarShape(
-      id: 'c_barre_8',
-      chordName: 'C',
-      name: 'C com pestana na 8ª casa',
-      positionLabel: '8ª casa',
-      baseFret: 8,
-      frets: [
-        8,
-        10,
-        10,
-        9,
-        8,
-        8,
-      ],
-    ),
-  ];
+  // Coleção de Shapes públicas.
+  CollectionReference<Map<String, dynamic>> get _defaultShapes =>
+      _firestore.collection('default_shapes');
 
-  List<GuitarShape> getShapesForChord(
-    String chordName,
+  // Coleção de Shapes privadas do usuário.
+  CollectionReference<Map<String, dynamic>> _userShapes(
+    String userId,
   ) {
-    return _shapes
-        .where(
-          (shape) => shape.chordName == chordName,
-        )
-        .toList();
+    return _firestore.collection('users').doc(userId).collection('shapes');
   }
 
-  GuitarShape? getShapeById(
-    String id,
-  ) {
-    for (final shape in _shapes) {
-      if (shape.id == id) {
-        return shape;
+  // Consulta as Shapes disponíveis para determinado acorde.
+  Future<List<GuitarShape>> fetchShapesForChord(
+    String chordName, {
+    String? userId,
+  }) async {
+    final publicSnapshot =
+        await _defaultShapes.where('chordName', isEqualTo: chordName).get();
+
+    final shapes = publicSnapshot.docs.map((doc) {
+      return GuitarShape.fromMap(
+        id: doc.id,
+        data: doc.data(),
+      );
+    }).toList();
+
+    if (userId != null) {
+      final privateSnapshot = await _userShapes(userId)
+          .where('chordName', isEqualTo: chordName)
+          .get();
+
+      shapes.addAll(
+        privateSnapshot.docs.map((doc) {
+          return GuitarShape.fromMap(
+            id: doc.id,
+            data: doc.data(),
+            ownerId: userId,
+          );
+        }),
+      );
+    }
+
+    return shapes;
+  }
+
+  // Consulta uma Shape pelo ID.
+  Future<GuitarShape?> fetchShapeById(
+    String id, {
+    String? userId,
+  }) async {
+    final publicDoc = await _defaultShapes.doc(id).get();
+
+    if (publicDoc.exists) {
+      return GuitarShape.fromMap(
+        id: publicDoc.id,
+        data: publicDoc.data()!,
+      );
+    }
+
+    if (userId != null) {
+      final privateDoc = await _userShapes(userId).doc(id).get();
+
+      if (privateDoc.exists) {
+        return GuitarShape.fromMap(
+          id: privateDoc.id,
+          data: privateDoc.data()!,
+          ownerId: userId,
+        );
       }
     }
 
     return null;
   }
 
-  void addShape(
-    GuitarShape shape,
-  ) {
-    _shapes.add(shape);
+  // Salva uma Shape personalizada.
+  Future<void> saveUserShape({
+    required String userId,
+    required GuitarShape shape,
+  }) async {
+    await _userShapes(userId).doc(shape.id).set(shape.toMap());
+  }
+
+  // Atualiza uma Shape personalizada existente.
+  Future<void> updateUserShape({
+    required String userId,
+    required GuitarShape shape,
+  }) async {
+    if (shape.ownerId != userId) {
+      throw StateError(
+        'Não é permitido editar esta Shape.',
+      );
+    }
+
+    await _userShapes(userId).doc(shape.id).update(shape.toMap());
+  }
+
+  // Exclui uma Shape personalizada.
+  Future<void> deleteUserShape({
+    required String userId,
+    required GuitarShape shape,
+  }) async {
+    if (shape.ownerId != userId) {
+      throw StateError(
+        'Não é permitido excluir esta Shape.',
+      );
+    }
+
+    await _userShapes(userId).doc(shape.id).delete();
   }
 }
