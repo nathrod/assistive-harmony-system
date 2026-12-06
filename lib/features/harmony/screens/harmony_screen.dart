@@ -18,7 +18,24 @@ class HarmonyScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return BlocBuilder<HarmonyBloc, HarmonyState>(
+    return BlocConsumer<HarmonyBloc, HarmonyState>(
+      // Monitora alterações nas mensagens de erro de áudio.
+      listenWhen: (previous, current) {
+        return previous.playbackErrorMessage != current.playbackErrorMessage &&
+            current.playbackErrorMessage != null;
+      },
+
+      // Apresenta uma mensagem caso a reprodução falhe.
+      listener: (context, state) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: Text(
+              state.playbackErrorMessage!,
+            ),
+          ),
+        );
+      },
+
       builder: (context, state) {
         final field = state.selectedField;
 
@@ -37,20 +54,17 @@ class HarmonyScreen extends StatelessWidget {
 
         return Scaffold(
           backgroundColor: _background,
-
           appBar: AppBar(
             backgroundColor: _primaryPurple,
             foregroundColor: Colors.black87,
             elevation: 0,
             centerTitle: true,
-
             leading: IconButton(
               icon: const Icon(Icons.arrow_back),
               onPressed: () {
                 context.go(AppConstants.routeHome);
               },
             ),
-
             title: Text(
               field.name,
               style: const TextStyle(
@@ -58,7 +72,6 @@ class HarmonyScreen extends StatelessWidget {
                 fontWeight: FontWeight.w500,
               ),
             ),
-
             actions: [
               IconButton(
                 icon: const Icon(Icons.gesture),
@@ -83,7 +96,6 @@ class HarmonyScreen extends StatelessWidget {
               ),
             ],
           ),
-
           body: SafeArea(
             child: Padding(
               padding: const EdgeInsets.symmetric(
@@ -92,14 +104,12 @@ class HarmonyScreen extends StatelessWidget {
               child: Column(
                 children: [
                   const SizedBox(height: 24),
-
                   Expanded(
                     child: Center(
                       child: CircularChordWheel(
                         chords: state.visibleChords,
                         activeChord: state.activeChord,
-                        showExternalChords:
-                            state.showExternalChords,
+                        showExternalChords: state.showExternalChords,
                         onChordTap: (chord) {
                           context.read<HarmonyBloc>().add(
                                 SelectChord(chord),
@@ -113,7 +123,6 @@ class HarmonyScreen extends StatelessWidget {
                       ),
                     ),
                   ),
-
                   AnimatedSwitcher(
                     duration: const Duration(
                       milliseconds: 200,
@@ -129,18 +138,14 @@ class HarmonyScreen extends StatelessWidget {
                             chord: state.activeChord!,
                             isPlaying: state.isPlaying,
                             onArpeggio: () {
-                              context
-                                  .read<HarmonyBloc>()
-                                  .add(
+                              context.read<HarmonyBloc>().add(
                                     PlayArpeggio(
                                       state.activeChord!,
                                     ),
                                   );
                             },
                             onStrumming: () {
-                              context
-                                  .read<HarmonyBloc>()
-                                  .add(
+                              context.read<HarmonyBloc>().add(
                                     PlayStrumming(
                                       state.activeChord!,
                                     ),
@@ -148,15 +153,12 @@ class HarmonyScreen extends StatelessWidget {
                             },
                           ),
                   ),
-
                   const SizedBox(height: 28),
                 ],
               ),
             ),
           ),
-
-          bottomNavigationBar:
-              const AppBottomNavigationBar(
+          bottomNavigationBar: const AppBottomNavigationBar(
             currentItem: AppNavigationItem.campos,
           ),
         );

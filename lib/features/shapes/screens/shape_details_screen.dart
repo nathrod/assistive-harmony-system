@@ -65,6 +65,13 @@ class _ShapeDetailsScreenState extends State<ShapeDetailsScreen> {
     );
   }
 
+  // Solicita a reprodução das notas da Shape.
+  void _playShape(GuitarShape shape) {
+    context.read<ShapesBloc>().add(
+          PlayShape(shape: shape),
+        );
+  }
+
   // Solicita confirmação antes da exclusão.
   Future<void> _confirmDelete(
     GuitarShape shape,
@@ -178,31 +185,63 @@ class _ShapeDetailsScreenState extends State<ShapeDetailsScreen> {
     }
   }
 
+  // Trata possíveis falhas na reprodução de áudio.
+  void _handlePlaybackStatus(
+    BuildContext context,
+    ShapesState state,
+  ) {
+    if (state.playbackStatus == ShapePlaybackStatus.failure) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text(
+            state.playbackErrorMessage ??
+                'Não foi possível reproduzir a Shape.',
+          ),
+        ),
+      );
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
     final userId = context.watch<AuthBloc>().state.user?.uid;
 
-    return BlocConsumer<ShapesBloc, ShapesState>(
-      listenWhen: (previous, current) {
-        return previous.deleteStatus != current.deleteStatus;
-      },
-      listener: _handleDeleteStatus,
-      builder: (context, state) {
-        final isProcessing = state.saveStatus == ShapeSaveStatus.saving ||
-            state.updateStatus == ShapeMutationStatus.processing ||
-            state.deleteStatus == ShapeMutationStatus.processing;
+    return MultiBlocListener(
+      listeners: [
+        // Monitora as operações de exclusão.
+        BlocListener<ShapesBloc, ShapesState>(
+          listenWhen: (previous, current) {
+            return previous.deleteStatus != current.deleteStatus;
+          },
+          listener: _handleDeleteStatus,
+        ),
 
-        return Scaffold(
-          backgroundColor: _background,
-          appBar: _buildAppBar(isProcessing),
-          body: _buildBody(
-            context,
-            state,
-            userId,
-            isProcessing,
-          ),
-        );
-      },
+        // Monitora as operações de reprodução de áudio.
+        BlocListener<ShapesBloc, ShapesState>(
+          listenWhen: (previous, current) {
+            return previous.playbackStatus != current.playbackStatus;
+          },
+          listener: _handlePlaybackStatus,
+        ),
+      ],
+      child: BlocBuilder<ShapesBloc, ShapesState>(
+        builder: (context, state) {
+          final isProcessing = state.saveStatus == ShapeSaveStatus.saving ||
+              state.updateStatus == ShapeMutationStatus.processing ||
+              state.deleteStatus == ShapeMutationStatus.processing;
+
+          return Scaffold(
+            backgroundColor: _background,
+            appBar: _buildAppBar(isProcessing),
+            body: _buildBody(
+              context,
+              state,
+              userId,
+              isProcessing,
+            ),
+          );
+        },
+      ),
     );
   }
 
@@ -294,6 +333,9 @@ class _ShapeDetailsScreenState extends State<ShapeDetailsScreen> {
 
     final isOwner = userId != null && shape.ownerId == userId;
 
+    // Verifica se existe uma reprodução em andamento.
+    final isPlaying = state.playbackStatus == ShapePlaybackStatus.playing;
+
     return SingleChildScrollView(
       padding: const EdgeInsets.fromLTRB(
         24,
@@ -354,26 +396,57 @@ class _ShapeDetailsScreenState extends State<ShapeDetailsScreen> {
           const SizedBox(height: 24),
 
           // Botão Tocar.
-          FilledButton.icon(
-            style: FilledButton.styleFrom(
-              backgroundColor: _darkPurple,
-              foregroundColor: Colors.white,
-              shape: const CircleBorder(),
-              padding: const EdgeInsets.all(16),
-            ),
-            onPressed: isProcessing
-                ? null
-                : () {
-                    ScaffoldMessenger.of(context).showSnackBar(
-                      SnackBar(
-                        content: Text(
-                          'Shape ${shape.name} selecionada.',
+          // FilledButton.icon(
+          //   style: FilledButton.styleFrom(
+          //     backgroundColor: _darkPurple,
+          //     foregroundColor: Colors.white,
+          //     shape: const CircleBorder(),
+          //     padding: const EdgeInsets.all(16),
+          //   ),
+          //   onPressed:
+          //       isProcessing || isPlaying ? null : () => _playShape(shape),
+          //   icon: isPlaying
+          //       ? const SizedBox(
+          //           width: 24,
+          //           height: 24,
+          //           child: CircularProgressIndicator(
+          //             strokeWidth: 2,
+          //             color: _darkPurple,
+          //           ),
+          //         )
+          //       : const Icon(Icons.play_arrow),
+          //   label: const SizedBox.shrink(),
+          // ),
+
+          SizedBox(
+            width: 48,
+            height: 48,
+            child: FilledButton(
+              style: FilledButton.styleFrom(
+                backgroundColor: _darkPurple,
+                foregroundColor: Colors.white,
+                shape: const CircleBorder(),
+                padding: EdgeInsets.zero,
+                minimumSize: Size.zero,
+              ),
+              onPressed:
+                  isProcessing || isPlaying ? null : () => _playShape(shape),
+              child: Center(
+                child: isPlaying
+                    ? const SizedBox(
+                        width: 24,
+                        height: 24,
+                        child: CircularProgressIndicator(
+                          strokeWidth: 2,
+                          color: _darkPurple,
                         ),
+                      )
+                    : const Icon(
+                        Icons.play_arrow,
+                        size: 24,
                       ),
-                    );
-                  },
-            icon: const Icon(Icons.play_arrow),
-            label: const SizedBox.shrink(),
+              ),
+            ),
           ),
 
           const SizedBox(height: 4),

@@ -11,6 +11,8 @@ class HarmonyState {
   final bool isPlaying;
   final int bpm;
 
+  final String? playbackErrorMessage;
+
   const HarmonyState({
     this.fields = const [],
     this.selectedField,
@@ -18,10 +20,11 @@ class HarmonyState {
     this.showExternalChords = false,
     this.isPlaying = false,
     this.bpm = 100,
+    this.playbackErrorMessage,
   });
 
   List<ChordModel> get visibleChords {
-    if (selectedField == null){
+    if (selectedField == null) {
       return [];
     }
 
@@ -37,19 +40,22 @@ class HarmonyState {
     bool? showExternalChords,
     bool? isPlaying,
     int? bpm,
+    Object? playbackErrorMessage = _unset,
   }) {
     return HarmonyState(
       fields: fields ?? this.fields,
-      selectedField: identical(selectedField, _unset) 
-        ? this.selectedField
-        : selectedField as HarmonicField?,
+      selectedField: identical(selectedField, _unset)
+          ? this.selectedField
+          : selectedField as HarmonicField?,
       activeChord: identical(activeChord, _unset)
-        ? this.activeChord
-        : activeChord as ChordModel?,
-      showExternalChords: 
-        showExternalChords ?? this.showExternalChords,
+          ? this.activeChord
+          : activeChord as ChordModel?,
+      showExternalChords: showExternalChords ?? this.showExternalChords,
       isPlaying: isPlaying ?? this.isPlaying,
       bpm: bpm ?? this.bpm,
+      playbackErrorMessage: identical(playbackErrorMessage, _unset)
+          ? this.playbackErrorMessage
+          : playbackErrorMessage as String?,
     );
   }
 }

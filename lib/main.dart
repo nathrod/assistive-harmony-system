@@ -1,17 +1,17 @@
 import 'package:flutter/material.dart';
-import 'app.dart';
-import 'features/harmony/data/audio_service.dart';
-
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:firebase_core/firebase_core.dart';
+
+import 'app.dart';
+import 'firebase_options.dart';
+
 import 'features/harmony/bloc/harmony_bloc.dart';
 import 'features/harmony/bloc/harmony_event.dart';
+import 'features/harmony/data/audio_service.dart';
 import 'features/harmony/data/harmonic_field_provider.dart';
 
 import 'features/shapes/bloc/shapes_bloc.dart';
 import 'features/shapes/data/shape_provider.dart';
-
-import 'package:firebase_core/firebase_core.dart';
-import 'firebase_options.dart';
 
 import 'features/login/bloc/auth_bloc.dart';
 import 'features/login/data/auth_provider.dart';
@@ -32,12 +32,11 @@ void main() async {
   runApp(
     MultiBlocProvider(
       providers: [
-        BlocProvider(
+        BlocProvider<HarmonyBloc>(
           create: (_) => HarmonyBloc(
-              harmonicFieldProvider: harmonicFieldProvider,
-              audioService: audioService)
-            ..add(const LoadHarmonyFields()),
-          child: const HarmonyApp(),
+            harmonicFieldProvider: harmonicFieldProvider,
+            audioService: audioService,
+          )..add(const LoadHarmonyFields()),
         ),
         BlocProvider<AuthBloc>(
           lazy: false,
@@ -49,6 +48,7 @@ void main() async {
           create: (context) => ShapesBloc(
             shapeProvider: shapeProvider,
             authBloc: context.read<AuthBloc>(),
+            audioService: audioService,
           ),
         ),
       ],

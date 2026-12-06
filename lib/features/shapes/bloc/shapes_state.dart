@@ -21,6 +21,13 @@ enum ShapeMutationStatus {
   failure,
 }
 
+enum ShapePlaybackStatus {
+  initial,
+  playing,
+  success,
+  failure,
+}
+
 class ShapesState {
   static const _unset = Object();
 
@@ -35,7 +42,10 @@ class ShapesState {
   final ShapeMutationStatus updateStatus;
   final ShapeMutationStatus deleteStatus;
 
+  final ShapePlaybackStatus playbackStatus;
+
   final String? errorMessage;
+  final String? playbackErrorMessage;
 
   const ShapesState({
     this.chordName,
@@ -46,7 +56,9 @@ class ShapesState {
     this.detailStatus = ShapeLoadStatus.initial,
     this.updateStatus = ShapeMutationStatus.initial,
     this.deleteStatus = ShapeMutationStatus.initial,
+    this.playbackStatus = ShapePlaybackStatus.initial,
     this.errorMessage,
+    this.playbackErrorMessage,
   });
 
   ShapesState copyWith({
@@ -58,7 +70,9 @@ class ShapesState {
     ShapeLoadStatus? detailStatus,
     ShapeMutationStatus? updateStatus,
     ShapeMutationStatus? deleteStatus,
+    ShapePlaybackStatus? playbackStatus,
     Object? errorMessage = _unset,
+    Object? playbackErrorMessage = _unset,
   }) {
     return ShapesState(
       chordName: chordName ?? this.chordName,
@@ -71,9 +85,13 @@ class ShapesState {
       detailStatus: detailStatus ?? this.detailStatus,
       updateStatus: updateStatus ?? this.updateStatus,
       deleteStatus: deleteStatus ?? this.deleteStatus,
+      playbackStatus: playbackStatus ?? this.playbackStatus,
       errorMessage: identical(errorMessage, _unset)
           ? this.errorMessage
           : errorMessage as String?,
+      playbackErrorMessage: identical(playbackErrorMessage, _unset)
+          ? this.playbackErrorMessage
+          : playbackErrorMessage as String?,
     );
   }
 }

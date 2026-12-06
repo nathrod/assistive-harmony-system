@@ -39,8 +39,6 @@ class HarmonyBloc extends Bloc<HarmonyEvent, HarmonyState> {
     SelectField event,
     Emitter<HarmonyState> emit,
   ) {
-    // final tonicChord = event.field.chords.first;
-
     emit(
       state.copyWith(
         selectedField: event.field,
@@ -82,56 +80,76 @@ class HarmonyBloc extends Bloc<HarmonyEvent, HarmonyState> {
     );
   }
 
+  // Reproduz o Strumming independentemente do BPM.
   Future<void> _onPlayStrumming(
     PlayStrumming event,
     Emitter<HarmonyState> emit,
   ) async {
-    if (state.isPlaying) {
-      return;
-    }
+    if (state.isPlaying) return;
 
     emit(
       state.copyWith(
         isPlaying: true,
+        playbackErrorMessage: null,
       ),
     );
 
+    String? errorMessage;
+
     try {
-      await audioService.playChord(event.chord.notes);
+      await audioService.playChord(
+        event.chord.notes,
+      );
+    } catch (error, stackTrace) {
+      addError(error, stackTrace);
+
+      errorMessage = 'Não foi possível reproduzir o Strumming.';
     } finally {
       emit(
         state.copyWith(
           isPlaying: false,
+          playbackErrorMessage: errorMessage,
         ),
       );
     }
   }
 
+  // Reproduz o Arpejo utilizando o BPM selecionado.
   Future<void> _onPlayArpeggio(
     PlayArpeggio event,
     Emitter<HarmonyState> emit,
   ) async {
-    if (state.isPlaying) {
-      return;
-    }
+    if (state.isPlaying) return;
 
     emit(
       state.copyWith(
         isPlaying: true,
+        playbackErrorMessage: null,
       ),
     );
 
+    String? errorMessage;
+
     try {
-      await audioService.playArpeggio(event.chord.notes);
+      await audioService.playArpeggio(
+        event.chord.notes,
+        bpm: state.bpm,
+      );
+    } catch (error, stackTrace) {
+      addError(error, stackTrace);
+
+      errorMessage = 'Não foi possível reproduzir o Arpejo.';
     } finally {
       emit(
         state.copyWith(
           isPlaying: false,
+          playbackErrorMessage: errorMessage,
         ),
       );
     }
   }
 
+  // Atualiza o BPM mantendo os limites permitidos.
   void _onChangeBpm(
     ChangeBpm event,
     Emitter<HarmonyState> emit,

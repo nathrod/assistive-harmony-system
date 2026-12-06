@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:flutter_bloc/flutter_bloc.dart';
 
+import '../../harmony/data/audio_service.dart';
 import '../../login/bloc/auth_bloc.dart';
 import '../data/shape_provider.dart';
 import '../models/guitar_shape.dart';
@@ -11,6 +12,7 @@ import 'shapes_state.dart';
 class ShapesBloc extends Bloc<ShapesEvent, ShapesState> {
   final ShapeProvider shapeProvider;
   final AuthBloc authBloc;
+  final AudioService audioService;
 
   late final StreamSubscription<String?> _authSubscription;
 
@@ -25,6 +27,7 @@ class ShapesBloc extends Bloc<ShapesEvent, ShapesState> {
   ShapesBloc({
     required this.shapeProvider,
     required this.authBloc,
+    required this.audioService,
   }) : super(const ShapesState()) {
     on<LoadShapesForChord>(_onLoadShapesForChord);
     on<LoadShapeDetails>(_onLoadShapeDetails);
@@ -32,6 +35,7 @@ class ShapesBloc extends Bloc<ShapesEvent, ShapesState> {
     on<ShapesSessionChanged>(_onSessionChanged);
     on<UpdateShape>(_onUpdateShape);
     on<DeleteShape>(_onDeleteShape);
+    on<PlayShape>(_onPlayShape);
 
     _observedUserId = _currentUserId;
 
@@ -453,6 +457,66 @@ class ShapesBloc extends Bloc<ShapesEvent, ShapesState> {
         state.copyWith(
           deleteStatus: ShapeMutationStatus.failure,
           errorMessage: 'Não foi possível excluir a Shape.',
+        ),
+      );
+    }
+  }
+
+  // Reproduz as notas correspondentes às cordas da Shape.
+  Future<void> _onPlayShape(
+    PlayShape event,
+    Emitter<ShapesState> emit,
+  ) async {
+    if (_isMutating || state.playbackStatus == ShapePlaybackStatus.playing) {
+      return;
+    }
+
+    final userId = _currentUserId;
+    final version = _sessionVersion;
+
+    // Shapes particulares só podem ser acessadas
+    // pelo respectivo proprietário.
+    if (event.shape.isCustom && event.shape.ownerId != userId) {
+      emit(
+        state.copyWith(
+          playbackStatus: ShapePlaybackStatus.failure,
+          playbackErrorMessage: 'Shape não disponível.',
+        ),
+      );
+
+      return;
+    }
+
+    emit(
+      state.copyWith(
+        playbackStatus: ShapePlaybackStatus.playing,
+        playbackErrorMessage: null,
+      ),
+    );
+
+    try {
+      await audioService.playShape(
+        event.shape.frets,
+      );
+
+      if (!_sameSession(userId, version)) {
+        return;
+      }
+
+      emit(
+        state.copyWith(
+          playbackStatus: ShapePlaybackStatus.success,
+        ),
+      );
+    } catch (_) {
+      if (!_sameSession(userId, version)) {
+        return;
+      }
+
+      emit(
+        state.copyWith(
+          playbackStatus: ShapePlaybackStatus.failure,
+          playbackErrorMessage: 'Não foi possível reproduzir a Shape.',
         ),
       );
     }

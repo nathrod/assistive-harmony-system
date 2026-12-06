@@ -55,3 +55,11 @@ final class DeleteShape extends ShapesEvent {
     required this.shape,
   });
 }
+
+final class PlayShape extends ShapesEvent {
+  final GuitarShape shape;
+
+  const PlayShape({
+    required this.shape,
+  });
+}

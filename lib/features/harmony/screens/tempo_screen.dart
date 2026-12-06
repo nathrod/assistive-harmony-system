@@ -29,7 +29,6 @@ class TempoScreen extends StatelessWidget {
       builder: (context, state) {
         return Scaffold(
           backgroundColor: _background,
-
           appBar: AppBar(
             backgroundColor: _primaryPurple,
             foregroundColor: Colors.black87,
@@ -53,16 +52,26 @@ class TempoScreen extends StatelessWidget {
               ),
             ),
           ),
-
           body: Padding(
             padding: const EdgeInsets.fromLTRB(
               16,
-              74,
+              32,
               16,
               24,
             ),
             child: Column(
               children: [
+                const Text(
+                  'Ajuste a velocidade com que as notas '
+                  'são tocadas no arpejo.',
+                  textAlign: TextAlign.center,
+                  style: TextStyle(
+                    fontSize: 14,
+                    color: Colors.black54,
+                    height: 1.5,
+                  ),
+                ),
+                const SizedBox(height: 24),
                 _TempoControlCard(
                   bpm: state.bpm,
                   onChanged: (bpm) {
@@ -71,12 +80,9 @@ class TempoScreen extends StatelessWidget {
                         );
                   },
                 ),
-
                 const SizedBox(height: 52),
-
                 Row(
-                  mainAxisAlignment:
-                      MainAxisAlignment.spaceBetween,
+                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
                   children: _presets.map((bpm) {
                     return _TempoPreset(
                       bpm: bpm,
@@ -93,9 +99,7 @@ class TempoScreen extends StatelessWidget {
               ],
             ),
           ),
-
-          bottomNavigationBar:
-              const AppBottomNavigationBar(
+          bottomNavigationBar: const AppBottomNavigationBar(
             currentItem: AppNavigationItem.campos,
           ),
         );
@@ -149,8 +153,7 @@ class _TempoControlCard extends StatelessWidget {
       child: Column(
         children: [
           const Row(
-            mainAxisAlignment:
-                MainAxisAlignment.center,
+            mainAxisAlignment: MainAxisAlignment.center,
             children: [
               Icon(
                 Icons.timer_outlined,
@@ -167,9 +170,7 @@ class _TempoControlCard extends StatelessWidget {
               ),
             ],
           ),
-
           const SizedBox(height: 8),
-
           Text(
             '$bpm',
             style: const TextStyle(
@@ -179,9 +180,7 @@ class _TempoControlCard extends StatelessWidget {
               color: _darkPurple,
             ),
           ),
-
           const SizedBox(height: 6),
-
           Text(
             TempoScreen._tempoLabel(bpm),
             style: const TextStyle(
@@ -189,17 +188,13 @@ class _TempoControlCard extends StatelessWidget {
               color: Colors.black87,
             ),
           ),
-
           const SizedBox(height: 10),
-
           SliderTheme(
             data: SliderTheme.of(context).copyWith(
               activeTrackColor: _darkPurple,
-              inactiveTrackColor:
-                  const Color(0xFFDCC8ED),
+              inactiveTrackColor: const Color(0xFFDCC8ED),
               thumbColor: _darkPurple,
-              overlayColor:
-                  _darkPurple.withValues(alpha: 0.12),
+              overlayColor: _darkPurple.withValues(alpha: 0.12),
               trackHeight: 4,
             ),
             child: Slider(
@@ -212,13 +207,10 @@ class _TempoControlCard extends StatelessWidget {
               },
             ),
           ),
-
           const Padding(
-            padding:
-                EdgeInsets.symmetric(horizontal: 4),
+            padding: EdgeInsets.symmetric(horizontal: 4),
             child: Row(
-              mainAxisAlignment:
-                  MainAxisAlignment.spaceBetween,
+              mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
                 Row(
                   children: [
@@ -292,9 +284,7 @@ class _TempoPreset extends StatelessWidget {
           vertical: 10,
         ),
         decoration: BoxDecoration(
-          color: selected
-              ? _darkPurple
-              : Colors.white,
+          color: selected ? _darkPurple : Colors.white,
           borderRadius: BorderRadius.circular(6),
         ),
         child: Column(
@@ -304,9 +294,7 @@ class _TempoPreset extends StatelessWidget {
               style: TextStyle(
                 fontSize: 16,
                 fontWeight: FontWeight.w600,
-                color: selected
-                    ? Colors.white
-                    : _darkPurple,
+                color: selected ? Colors.white : _darkPurple,
               ),
             ),
             const SizedBox(height: 3),
@@ -314,9 +302,7 @@ class _TempoPreset extends StatelessWidget {
               label,
               style: TextStyle(
                 fontSize: 9,
-                color: selected
-                    ? Colors.white70
-                    : Colors.black54,
+                color: selected ? Colors.white70 : Colors.black54,
               ),
             ),
           ],
