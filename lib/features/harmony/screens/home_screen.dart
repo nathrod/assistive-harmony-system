@@ -21,12 +21,12 @@ class HomeScreen extends StatelessWidget {
         backgroundColor: _primaryPurple,
         foregroundColor: Colors.black87,
         elevation: 0,
-        leading: IconButton(
-          icon: const Icon(Icons.menu),
-          onPressed: () {
-            // fase 2
-          },
-        ),
+        // leading: IconButton(
+        //   icon: const Icon(Icons.menu),
+        //   onPressed: () {
+        //     // fase 2
+        //   },
+        // ),
         title: const Text(
           'Campos Harmônicos',
           style: TextStyle(
@@ -35,14 +35,14 @@ class HomeScreen extends StatelessWidget {
           ),
         ),
         centerTitle: true,
-        actions: [
-          IconButton(
-            icon: const Icon(Icons.search),
-            onPressed: () {
-              // fase 2
-            },
-          ),
-        ],
+        // actions: [
+        //   IconButton(
+        //     icon: const Icon(Icons.search),
+        //     onPressed: () {
+        //       // fase 2
+        //     },
+        //   ),
+        // ],
       ),
 
       body: BlocBuilder<HarmonyBloc, HarmonyState>(
